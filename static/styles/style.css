@@ -1,0 +1,54 @@
+.board {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+
+.word {
+  display: grid;
+  padding: 2rem;
+  gap: 2px;
+  border-radius: 5px;
+  border: 2px solid rgb(200 200 180);
+  justify-content: space-evenly;
+}
+
+.word > input[type="text"] {
+  field-sizing: content;
+}
+
+.tapped > input[type="text"] {
+  text-decoration: line-through solid black 2px;
+}
+
+.red-team {
+  background-color: darksalmon;
+}
+
+.red-team.tapped {
+  background-color: darkred;
+}
+
+.blue-team {
+  background-color: lightblue;
+}
+
+.blue-team.tapped {
+  background-color: darkblue;
+}
+
+.neutral {
+  background-color: beige;
+}
+
+.neutral.tapped {
+  background-color: darkkhaki;
+}
+
+.game-over {
+  background-color: rgb(100 100 100);
+}
+
+.game-over.tapped {
+  background-color: black;
+}
