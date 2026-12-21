@@ -3,6 +3,7 @@ function toggleTapped(element, state, board) {
     const tapped = element.classList.toggle("tapped");
     const indexOfWordCard = getWordCardIndex(element, board);
     state[indexOfWordCard].tapped = tapped;
+    updateTeamWordList();
   }
 }
 
@@ -25,12 +26,14 @@ function toggleTeam(element, state, board) {
   parent.classList.add(team);
   const indexOfWordCard = getWordCardIndex(parent, board);
   state[indexOfWordCard].team = team;
+  updateTeamWordList();
 }
 
 function wordUpdated(element, state, board) {
   const wordCard = element.parentElement;
   const indexOfWordCard = getWordCardIndex(wordCard, board);
   state[indexOfWordCard].word = element.value;
+  updateTeamWordList();
 }
 
 function updateFromState(state, wordCards, wordInputs, board) {
@@ -113,6 +116,28 @@ async function toggleTeamListener(e, board, state) {
   await setQuery(state);
 }
 
+function updateTeamWordList() {
+  const list = document.querySelector("#teamWords");
+  let team = undefined;
+  if (list.classList.contains("neutral")) {
+    team = "neutral";
+  } else if (list.classList.contains("red-team")) {
+    team = "red-team";
+  } else if (list.classList.contains("blue-team")) {
+    team = "blue-team";
+  } else if (list.classList.contains("game-over")) {
+    team = "game-over";
+  }
+  const teamInputs = document.querySelectorAll(`.${team}:not(.tapped) > input[type=text]`);
+  let listElements = "";
+  teamInputs.forEach((input) => {
+    if (input.value != "") {
+      listElements += `<li>${input.value}</li>`;
+    }
+  });
+  list.innerHTML = listElements;
+}
+
 async function main() {
   const wordCards = document.querySelectorAll(".wordcard");
   const wordInputs = document.querySelectorAll(".wordinput");
@@ -158,6 +183,34 @@ async function main() {
 
   teamToggleButtons.forEach((button) => {
     button.addEventListener("click", async (e) => { await toggleTeamListener(e, board, state); });
+  });
+
+  const teamWordsButton = document.querySelector("#teamWordsToggle");
+  teamWordsButton.addEventListener("click", (e) => {
+    const list = document.querySelector("#teamWords");
+    const teamHeader = document.querySelector("#teamHeader");
+    let team = undefined;
+    let headerText = undefined;
+    if (list.classList.contains("neutral")) {
+      list.classList.remove("neutral");
+      team = "red-team";
+      headerText = "Red team's words";
+    } else if (list.classList.contains("red-team")) {
+      list.classList.remove("red-team");
+      team = "blue-team";
+      headerText = "Blue team's words";
+    } else if (list.classList.contains("blue-team")) {
+      list.classList.remove("blue-team");
+      team = "game-over";
+      headerText = "Game over word";
+    } else if (list.classList.contains("game-over")) {
+      list.classList.remove("game-over");
+      team = "neutral";
+      headerText = "Neutral words";
+    }
+    list.classList.add(team);
+    teamHeader.innerText = headerText;
+    updateTeamWordList();
   });
 }
 
