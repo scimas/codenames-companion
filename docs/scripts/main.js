@@ -1,13 +1,13 @@
-function toggleTapped(element, state, board) {
+function toggleTapped(element, state) {
   if (element.classList.contains("wordcard")) {
     const tapped = element.classList.toggle("tapped");
-    const indexOfWordCard = getWordCardIndex(element, board);
+    const indexOfWordCard = getWordCardIndex(element);
     state[indexOfWordCard].tapped = tapped;
     updateTeamWordList();
   }
 }
 
-function toggleTeam(element, state, board) {
+function toggleTeam(element, state) {
   const parent = element.parentElement;
   let team = undefined;
   if (parent.classList.contains("neutral")) {
@@ -24,30 +24,30 @@ function toggleTeam(element, state, board) {
     team = "neutral";
   }
   parent.classList.add(team);
-  const indexOfWordCard = getWordCardIndex(parent, board);
+  const indexOfWordCard = getWordCardIndex(parent);
   state[indexOfWordCard].team = team;
   updateTeamWordList();
 }
 
-function wordUpdated(element, state, board) {
+function wordUpdated(element, state) {
   const wordCard = element.parentElement;
-  const indexOfWordCard = getWordCardIndex(wordCard, board);
+  const indexOfWordCard = getWordCardIndex(wordCard);
   state[indexOfWordCard].word = element.value;
   updateTeamWordList();
 }
 
-function updateFromState(state, wordCards, wordInputs, board) {
+function updateFromState(state, wordCards, wordInputs) {
   state.forEach((elem, idx) => {
     if (elem.tapped) {
-      toggleTapped(wordCards[idx], state, board);
+      toggleTapped(wordCards[idx], state);
     }
     const desiredTeam = elem.team;
     while (!(wordCards[idx].classList.contains(desiredTeam))) {
-      toggleTeam(wordInputs[idx], state, board);
+      toggleTeam(wordInputs[idx], state);
     }
     if (elem.word !== null) {
       wordInputs[idx].value = elem.word;
-      wordUpdated(wordInputs[idx], state, board);
+      wordUpdated(wordInputs[idx], state);
     }
   });
 }
@@ -96,23 +96,22 @@ async function deserializeState(serializedState) {
   return state;
 }
 
-function getWordCardIndex(wordCard, board) {
-  const indexOfWordCard = Array.prototype.indexOf.call(board.children, wordCard);
-  return indexOfWordCard;
+function getWordCardIndex(wordCard) {
+  return Number(wordCard.id.split("_")[1])
 }
 
-async function wordUpdatedListener(e, board, state) {
-  wordUpdated(e.target, state, board);
+async function wordUpdatedListener(e, state) {
+  wordUpdated(e.target, state);
   await setQuery(state);
 }
 
-async function toggleTappedListener(e, board, state) {
-  toggleTapped(e.target, state, board);
+async function toggleTappedListener(e, state) {
+  toggleTapped(e.target, state);
   await setQuery(state);
 }
 
-async function toggleTeamListener(e, board, state) {
-  toggleTeam(e.target, state, board);
+async function toggleTeamListener(e, state) {
+  toggleTeam(e.target, state);
   await setQuery(state);
 }
 
@@ -142,7 +141,6 @@ async function main() {
   const wordCards = document.querySelectorAll(".wordcard");
   const wordInputs = document.querySelectorAll(".wordinput");
   const teamToggleButtons = document.querySelectorAll(".teamToggle");
-  const board = document.querySelector(".board");
 
   let state = [
     {"word": "", "team": "neutral", "tapped": false}, {"word": "", "team": "neutral", "tapped": false},
@@ -166,7 +164,7 @@ async function main() {
   if (serializedState !== null) {
     try {
       state = await deserializeState(serializedState);
-      updateFromState(state, wordCards, wordInputs, board);
+      updateFromState(state, wordCards, wordInputs);
     } catch (e) {
       console.log("unable to set board from URL");
       console.log(e);
@@ -174,15 +172,15 @@ async function main() {
   }
 
   wordInputs.forEach((input) => {
-    input.addEventListener("input", async (e) => { await wordUpdatedListener(e, board, state); });
+    input.addEventListener("input", async (e) => { await wordUpdatedListener(e, state); });
   });
 
   wordCards.forEach((card) => {
-    card.addEventListener("click", async (e) => { await toggleTappedListener(e, board, state); });
+    card.addEventListener("click", async (e) => { await toggleTappedListener(e, state); });
   });
 
   teamToggleButtons.forEach((button) => {
-    button.addEventListener("click", async (e) => { await toggleTeamListener(e, board, state); });
+    button.addEventListener("click", async (e) => { await toggleTeamListener(e, state); });
   });
 
   const teamWordsButton = document.querySelector("#teamWordsToggle");
