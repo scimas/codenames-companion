@@ -137,7 +137,45 @@ function updateTeamWordList() {
   list.innerHTML = listElements;
 }
 
+function createBoard() {
+  const board = document.createElement("div");
+  board.classList.add("board");
+  for (let i = 0; i < 25; i++) {
+    board.append(createWordCard(i));
+  }
+  return board;
+}
+
+function createWordCard(index) {
+  const wordCard = document.createElement("div");
+  wordCard.classList.add("wordcard", "neutral");
+  wordCard.id = "wordcard_" + index;
+  const wordInput = createWordInput();
+  const teamToggle = createTeamToggleButton();
+  wordCard.append(wordInput, teamToggle);
+  return wordCard;
+}
+
+function createWordInput() {
+  const wordInput = document.createElement("input");
+  wordInput.type = "text";
+  wordInput.classList.add("wordinput");
+  wordInput.size = 8;
+  wordInput.placeholder = "Word";
+  return wordInput;
+}
+
+function createTeamToggleButton() {
+  const teamToggle = document.createElement("input");
+  teamToggle.type = "button";
+  teamToggle.classList.add("teamToggle");
+  teamToggle.value = "Team";
+  return teamToggle;
+}
+
 async function main() {
+  const body = document.querySelector("body");
+  body.prepend(createBoard());
   const wordCards = document.querySelectorAll(".wordcard");
   const wordInputs = document.querySelectorAll(".wordinput");
   const teamToggleButtons = document.querySelectorAll(".teamToggle");
